@@ -1,0 +1,14 @@
+{
+  "tests": [
+    {
+      "name": "Данные из проекта",
+      "stdin_file": "input1.txt",
+      "expected_stdout_file": "output1.txt"
+    },
+    {
+      "name": "Значения из JSON",
+      "stdin": "2 3\n",
+      "expected_stdout": "first=2\nsecond=3\n"
+    }
+  ]
+}

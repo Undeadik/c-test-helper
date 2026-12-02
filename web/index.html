@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="session-token" content="__SESSION_TOKEN__">
+  <title>C-Test Helper</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>C-Test Helper</h1>
+    <section class="panel" aria-labelledby="import-title">
+      <h2 id="import-title">Загрузка проекта</h2>
+      <div class="two-columns" id="project-loading">
+        <form class="surface stack" id="import-form" aria-labelledby="zip-title">
+          <h3 id="zip-title">Свой проект</h3>
+          <div class="field">
+            <label for="zip">ZIP с исходниками C (до 10 МиБ)</label>
+            <input id="zip" type="file" accept=".zip,application/zip" required>
+          </div>
+          <button class="primary" type="submit">Импортировать ZIP</button>
+        </form>
+        <form class="surface stack" id="demo-form" aria-labelledby="demo-title">
+          <h3 id="demo-title">Демопроект</h3>
+          <div class="field">
+            <label for="demo-select">Пример</label>
+            <select id="demo-select">
+              <option value="/api/demo">Динамический вектор и add</option>
+              <option value="/api/demo-static">Статический вектор</option>
+              <option value="/api/demo-program">Программа со stdin</option>
+              <option value="/api/demo-strings">Строковые функции</option>
+            </select>
+          </div>
+          <button class="primary" type="submit">Загрузить демопроект</button>
+        </form>
+      </div>
+      <p class="feedback" id="status" role="status"></p>
+    </section>
+    <section class="panel" id="project" aria-labelledby="project-title" hidden>
+      <h2 id="project-title">Активный проект</h2>
+      <p id="project-name"></p>
+      <details>
+        <summary>Файлы проекта</summary>
+        <ul id="files"></ul>
+      </details>
+    </section>
+    <section class="panel" id="analysis" aria-labelledby="analysis-title" hidden>
+      <h2 id="analysis-title">Анализ и проверка проекта</h2>
+      <fieldset class="stack" id="project-controls" aria-labelledby="analysis-title">
+        <div class="surface stack">
+          <label class="check"><input id="trusted" type="checkbox"> Я доверяю исходникам этого проекта.</label>
+          <p class="hint">Тестовая программа запускается с правами текущего пользователя.</p>
+          <button class="primary" type="button" id="analyze">Найти функции</button>
+        </div>
+        <p class="feedback" id="analysis-status" role="status"></p>
+        <details id="function-list" hidden>
+          <summary>Найденные функции</summary>
+          <ul id="functions"></ul>
+        </details>
+        <details id="analysis-diagnostics" hidden>
+          <summary>Диагностика анализа GCC</summary>
+          <pre id="analysis-output"></pre>
+        </details>
+        <div class="field mode-picker" id="mode-picker" hidden>
+          <label for="test-mode">Режим проверки</label>
+          <select id="test-mode"></select>
+        </div>
+        <section class="surface stack" id="program-section" aria-labelledby="program-title" hidden>
+          <h3 id="program-title">Тестирование программы целиком</h3>
+          <p id="program-status"></p>
+          <form class="stack" id="program-form" hidden>
+            <p class="hint">Текст до 8 КиБ на поле, кодировка UTF-8.</p>
+            <div id="program-tests"></div>
+            <div class="actions">
+              <button type="button" id="add-program-test">Добавить тест</button>
+              <button type="button" id="export-program-suite">Экспорт набора JSON</button>
+            </div>
+            <div class="field suite-import">
+              <label for="import-program-suite">Импорт набора программы в JSON</label>
+              <input type="file" id="import-program-suite" accept=".json,application/json">
+            </div>
+            <p id="program-demo-suite" hidden><a href="/demo-program-tests.json">Скачать демонстрационный набор JSON</a></p>
+            <p class="feedback" id="program-suite-status" role="status"></p>
+            <div class="run-actions">
+              <label class="check"><input type="checkbox" id="program-confirmed" required> Подтверждаю запуск всех тестов набора с указанными данными.</label>
+              <button class="primary" type="submit">Запустить набор программы</button>
+            </div>
+          </form>
+          <template id="program-test-template">
+            <fieldset class="test-card">
+              <legend></legend>
+              <div class="two-columns">
+                <label class="field">Название <input class="program-test-name" maxlength="120" required></label>
+                <label class="field">Сравнение stdout
+                  <select class="program-comparison">
+                    <option value="strict">Строгое</option>
+                    <option value="lines">Построчное</option>
+                    <option value="tokens">По токенам</option>
+                  </select>
+                </label>
+              </div>
+              <div class="program-sources two-columns"></div>
+              <fieldset class="source-card program-data-files" hidden>
+                <legend>Файлы данных программы</legend>
+                <div class="data-file-options"></div>
+              </fieldset>
+              <button class="remove-program-test danger" type="button">Удалить тест</button>
+            </fieldset>
+          </template>
+          <template id="program-source-template">
+            <fieldset class="program-source source-card">
+              <legend></legend>
+              <label class="field">Источник
+                <select class="program-source-kind">
+                  <option value="inline">Ручной ввод</option>
+                  <option value="project">TXT из проекта</option>
+                  <option value="upload">Отдельный TXT-файл</option>
+                </select>
+              </label>
+              <label class="field">Текст <textarea rows="3"></textarea></label>
+              <label class="field" hidden>Путь в проекте
+                <select class="program-source-path" required disabled><option value="">Выберите TXT</option></select>
+              </label>
+              <label class="field" hidden>Файл <input type="file" accept=".txt,text/plain" required disabled></label>
+            </fieldset>
+          </template>
+        </section>
+        <form class="surface stack" id="contract" aria-labelledby="contract-title" hidden>
+          <h3 id="contract-title">Функциональное тестирование</h3>
+          <div class="field">
+            <label for="function">Скалярная функция</label>
+            <select id="function" required></select>
+          </div>
+          <div id="scalar-cases"></div>
+          <div class="actions">
+            <button type="button" id="add-case">Добавить проверку</button>
+            <button type="button" id="export-suite">Экспорт набора JSON</button>
+          </div>
+          <div class="field suite-import">
+            <label for="suite-file">Импорт набора JSON</label>
+            <input id="suite-file" type="file" accept=".json,application/json">
+          </div>
+          <p class="feedback" id="suite-status" role="status"></p>
+          <div class="run-actions"><button class="primary" type="submit">Запустить набор</button></div>
+        </form>
+        <section class="surface stack" id="vectors" aria-labelledby="vectors-title" hidden>
+          <h3 id="vectors-title">Тестирование вектора</h3>
+          <form class="stack" id="vector-form">
+            <p class="hint">Проверьте предложенные сопоставления функций по именам и сигнатурам.</p>
+            <div class="field">
+              <label for="vector-profile">Профиль и заголовок</label>
+              <select id="vector-profile" required></select>
+            </div>
+            <div class="vector-fields" id="vector-mapping"></div>
+            <div class="vector-fields">
+              <label class="field">Код успеха добавления <input id="push-success" type="number" step="1" value="0" required></label>
+              <label class="field">Код успеха чтения <input id="get-success" type="number" step="1" value="0" required></label>
+              <label class="field">Код успеха удаления <input id="pop-success" type="number" step="1" value="0" required></label>
+            </div>
+            <div class="vector-fields" id="vector-capacity" hidden>
+              <label class="field">Вместимость <input id="capacity" type="number" min="1" max="1024" step="1"></label>
+              <label class="field">Код добавления в полный вектор <input id="full" type="number" step="1"></label>
+            </div>
+            <div class="run-actions">
+              <label class="check"><input id="vector-confirmed" type="checkbox" required> Я проверил соответствия и коды возврата.</label>
+              <button class="primary" type="submit">Запустить тест вектора</button>
+            </div>
+          </form>
+        </section>
+      </fieldset>
+      <section class="surface stack" id="report" aria-labelledby="report-title" hidden>
+        <h3 id="report-title" tabindex="-1">Результат проверки</h3>
+        <p class="outcome" id="result" role="status"></p>
+        <div id="program-result" hidden></div>
+        <ul id="scalar-results" hidden></ul>
+        <ul id="vector-checks" hidden></ul>
+        <details>
+          <summary>Диагностика сборки GCC</summary>
+          <pre id="build-output"></pre>
+        </details>
+        <details id="run-diagnostics" hidden>
+          <summary>Вывод тестовой программы</summary>
+          <pre id="run-output"></pre>
+        </details>
+      </section>
+    </section>
+    <details class="panel" id="history">
+      <summary>История проверок</summary>
+      <p class="feedback" id="history-status" role="status"></p>
+      <div class="history-controls" id="history-controls" hidden>
+        <div class="field">
+          <label for="history-report">Отчёт</label>
+          <select id="history-report"></select>
+        </div>
+        <button type="button" id="history-download" disabled>Скачать отчёт JSON</button>
+      </div>
+      <section class="surface stack" id="history-detail" aria-label="Сохранённый отчёт" hidden>
+        <h3 id="history-project"></h3>
+        <p class="outcome" id="history-counts"></p>
+        <div id="history-function-results">
+          <h4>Проверенные функции</h4>
+          <ul id="history-functions"></ul>
+          <h4>Ожидаемые и фактические результаты</h4>
+          <ul id="history-cases"></ul>
+        </div>
+        <div id="history-program" hidden></div>
+        <details>
+          <summary>Диагностика сборки GCC</summary>
+          <pre id="history-build"></pre>
+        </details>
+        <details id="history-run" hidden>
+          <summary>Вывод тестовой программы</summary>
+          <pre id="history-run-output"></pre>
+        </details>
+      </section>
+    </details>
+  </main>
+</body>
+</html>

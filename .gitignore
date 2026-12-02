@@ -1,0 +1,34 @@
+# Publish only project sources, documentation, and bundled examples.
+# Local reports, user projects, exports, and QA workspaces stay ignored.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/spec.md
+!/app.py
+!/archive_import.py
+!/program_check.py
+!/report_history.py
+!/scalar_check.py
+!/vector_check.py
+!/.vscode/
+!/.vscode/tasks.json
+!/web/
+!/web/index.html
+!/web/style.css
+!/web/app.js
+!/web/demo-program-tests.json
+!/demo/
+!/demo/math_utils.c
+!/demo/vector/
+!/demo/vector/vector.c
+!/demo/vector/vector.h
+!/demo_static/
+!/demo_static/fixed.c
+!/demo_static/fixed.h
+!/demo_program/
+!/demo_program/mem.c
+!/demo_program/input1.txt
+!/demo_program/output1.txt
+!/demo_strings/
+!/demo_strings/text.c
